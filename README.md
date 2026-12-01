@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkillDay MVP
 
-## Getting Started
+A marketplace that connects digitally skilled university students with small
+businesses that need a bounded 2-8 hour digital task. Built for SDU CSS 468
+Digital Marketing (Project 2).
 
-First, run the development server:
+Stack: Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui, Supabase
+(Postgres, Auth, Row Level Security), `@supabase/ssr`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+See [CLAUDE.md](CLAUDE.md) for the product scope, schema and rules.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install Node.js 20+ and run `npm install`.
+2. Create a project at [supabase.com](https://supabase.com).
+3. Copy the env template and fill in your keys (Project Settings > API):
+   ```bash
+   cp .env.example .env.local
+   ```
+4. Apply the schema. Either paste
+   `supabase/migrations/20261201000000_initial_schema.sql` into the Supabase
+   SQL Editor and run it, or use the CLI:
+   ```bash
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push
+   ```
+5. In Supabase, go to Authentication > Providers > Email and turn off
+   "Confirm email" for local testing and the demo, so sign up logs you in
+   immediately.
+6. Start the app:
+   ```bash
+   npm run dev
+   ```
+7. Open http://localhost:3000/auth/signup and create a student and a business
+   account.
+8. Create the first admin: sign up normally, then run this in the SQL Editor
+   (admins are never created from the app):
+   ```sql
+   update profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+9. Optional: generate typed DB access with
+   `npx supabase gen types typescript --project-id <ref> > lib/database.types.ts`
+   (generated file, do not edit by hand).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Route protection
 
-## Learn More
+`proxy.ts` (Next.js 16's name for middleware) refreshes the Supabase session
+and redirects by role: `/student/*` needs `student`, `/business/*` needs
+`business`, `/admin/*` needs `admin`. Pages repeat the check with
+`requireRole()` in `lib/auth.ts`, and RLS enforces access in the database.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` start the dev server
+- `npm run build` production build
+- `npm run lint` lint
