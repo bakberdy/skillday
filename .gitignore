@@ -46,3 +46,9 @@ next-env.d.ts
 
 # screen recordings
 videos/
+
+# walkthrough video project: large or regenerable files
+video/node_modules/
+video/out/
+video/public/clips/
+video/public/voiceover/

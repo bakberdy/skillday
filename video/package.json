@@ -1,0 +1,23 @@
+{
+  "name": "skillday-walkthrough",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion project: SkillDay walkthrough video (visitor, student, business, admin)",
+  "scripts": {
+    "dev": "remotion studio",
+    "script": "node tools/script.mts",
+    "voice": "node tools/voiceover.mts",
+    "timeline": "node tools/timeline.mts",
+    "render": "remotion render walkthrough out/skillday-walkthrough.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\""
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.542",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.542"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

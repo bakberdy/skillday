@@ -1,0 +1,192 @@
+{
+  "scenes": [
+    {
+      "id": "intro",
+      "text": "This is SkillDay, a marketplace that connects university students with small businesses. In this walkthrough, you will follow each of the four roles: the visitor, the student, the business owner, and the admin."
+    },
+    {
+      "id": "visitor-card",
+      "text": "First, the visitor. No account is needed to look around."
+    },
+    {
+      "id": "visitor-01",
+      "text": "SkillDay connects university students with small businesses that need a short, clearly scoped digital task."
+    },
+    {
+      "id": "visitor-02",
+      "text": "The landing page explains the problem for both sides, how the process works, and what each person gets."
+    },
+    {
+      "id": "visitor-03",
+      "text": "Anyone can browse the open tasks, without creating an account."
+    },
+    {
+      "id": "visitor-04",
+      "text": "Every task shows the expected output, the hours, the deadline, and the full price, including the service fee."
+    },
+    {
+      "id": "visitor-05",
+      "text": "Visitors can filter the list by skill category."
+    },
+    {
+      "id": "visitor-06",
+      "text": "Opening a task shows its full scope and how the work will be reviewed."
+    },
+    {
+      "id": "visitor-07",
+      "text": "Only approved students can apply, so visitors are asked to log in or sign up first."
+    },
+    {
+      "id": "visitor-08",
+      "text": "Signing up takes a minute. Students and business owners choose their role, and the form adapts to it."
+    },
+    {
+      "id": "visitor-09",
+      "text": "Anyone who tries SkillDay can leave feedback, no account needed."
+    },
+    {
+      "id": "visitor-10",
+      "text": "Every answer goes straight to the team's admin page."
+    },
+    {
+      "id": "student-card",
+      "text": "Second, the student. Students are approved by the team, then apply for tasks and deliver the work."
+    },
+    {
+      "id": "student-01",
+      "text": "Now the student's view. Students log in with their email and password."
+    },
+    {
+      "id": "student-02",
+      "text": "The overview shows whether the profile is complete and whether the team has approved the student."
+    },
+    {
+      "id": "student-03",
+      "text": "In the profile, a skill category and a work sample link are required, so the team can review every student."
+    },
+    {
+      "id": "student-04",
+      "text": "Approved students browse the open tasks and pick one that fits their skills."
+    },
+    {
+      "id": "student-05",
+      "text": "They read the scope, write a short message to the business, and apply."
+    },
+    {
+      "id": "student-06",
+      "text": "The application is now pending."
+    },
+    {
+      "id": "student-07",
+      "text": "My applications always shows the current status: pending, accepted, or not selected."
+    },
+    {
+      "id": "student-08",
+      "text": "When the business accepts the application, the task moves to Assigned."
+    },
+    {
+      "id": "student-09",
+      "text": "The student opens the task and sees the scope, the inputs, and the review criteria."
+    },
+    {
+      "id": "student-10",
+      "text": "A delivery needs a real link. A wrong one is rejected with a clear message."
+    },
+    {
+      "id": "student-11",
+      "text": "With a valid link and a short note, the delivery is submitted."
+    },
+    {
+      "id": "student-12",
+      "text": "Delivered. Now the business reviews the work."
+    },
+    {
+      "id": "student-13",
+      "text": "After the review, the student sees the rating and gets a shareable completion record."
+    },
+    {
+      "id": "business-card",
+      "text": "Third, the business owner. Owners post scoped tasks, choose one student, and review the result."
+    },
+    {
+      "id": "business-01",
+      "text": "Now the business owner's view. After logging in, the owner sees every task and how many applicants are waiting."
+    },
+    {
+      "id": "business-02",
+      "text": "Posting a task uses a simple scope template: title, category, deliverable, inputs, and review criteria."
+    },
+    {
+      "id": "business-03",
+      "text": "The price updates as the owner types: the student's pay, the ten percent service fee, and the customer total."
+    },
+    {
+      "id": "business-04",
+      "text": "Posted. The task now appears in the public catalogue."
+    },
+    {
+      "id": "business-05",
+      "text": "Back in My tasks, two students have applied to the spreadsheet task."
+    },
+    {
+      "id": "business-06",
+      "text": "The owner compares messages, bios, and work samples, then accepts exactly one student. The other applicant is declined automatically."
+    },
+    {
+      "id": "business-07",
+      "text": "The student works on the task and delivers a link."
+    },
+    {
+      "id": "business-08",
+      "text": "The delivery appears on the task. The owner reviews it with a rating, a yes or no on scope, and a comment."
+    },
+    {
+      "id": "business-09",
+      "text": "Ticking the share box allows a public completion record for the student."
+    },
+    {
+      "id": "business-10",
+      "text": "The task is reviewed, and the record is ready to share."
+    },
+    {
+      "id": "business-11",
+      "text": "All of the owner's tasks keep their final status in one place."
+    },
+    {
+      "id": "admin-card",
+      "text": "Fourth, the admin. The team approves students, tracks payments, and reads the feedback."
+    },
+    {
+      "id": "admin-01",
+      "text": "Finally, the admin: the SkillDay team member who keeps everything running."
+    },
+    {
+      "id": "admin-02",
+      "text": "The dashboard shows students, pending approvals, businesses, tasks by status, and feedback at a glance."
+    },
+    {
+      "id": "admin-03",
+      "text": "In Students, the admin checks each profile and work sample, then approves."
+    },
+    {
+      "id": "admin-04",
+      "text": "Approved. That student can now apply to tasks."
+    },
+    {
+      "id": "admin-05",
+      "text": "In Tasks, once a task is reviewed and the student has been paid, the admin marks it as paid manually. There are no online payments."
+    },
+    {
+      "id": "admin-06",
+      "text": "Any task that is not yet reviewed can be cancelled."
+    },
+    {
+      "id": "admin-07",
+      "text": "The feedback page collects real tester answers, with averages and a C-S-V export for the report."
+    },
+    {
+      "id": "outro",
+      "text": "That is the whole flow of SkillDay. Clearly scoped tasks, reviewed students, a visible price, and a shareable record of the work. Try it at skill day dot vercel dot app."
+    }
+  ]
+}
