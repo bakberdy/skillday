@@ -1,57 +1,123 @@
 # SkillDay MVP
 
-A marketplace that connects digitally skilled university students with small
-businesses that need a bounded 2-8 hour digital task. Built for SDU CSS 468
-Digital Marketing (Project 2).
+SkillDay connects digitally skilled university students with small businesses
+that need a bounded 2-8 hour digital task (website testing, spreadsheet
+cleanup, website content updates). Built for SDU CSS 468 Digital Marketing,
+Project 2.
 
-Stack: Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui, Supabase
-(Postgres, Auth, Row Level Security), `@supabase/ssr`.
+Stack: Next.js 16 (App Router, TypeScript), Tailwind CSS, shadcn/ui, Supabase
+(Postgres, Auth, Row Level Security), `@supabase/ssr`, zod, deployed on Vercel.
 
 See [CLAUDE.md](CLAUDE.md) for the product scope, schema and rules.
 
-## Setup
+## How it works
+
+1. A business posts a task using the scope template and sees the price
+   breakdown (student pay + 10% service fee = customer total).
+2. A student signs up, completes the profile and is approved by an admin.
+3. An approved student applies. The business accepts exactly one applicant.
+4. The student submits a delivery link. The business reviews it.
+5. If the business allows sharing, `/record/<taskId>` shows a public completion
+   record. An admin marks the task "paid manually" after arranging payment.
+
+There are no online payments and no escrow. Payment is a manual step.
+
+## Setup (local)
 
 1. Install Node.js 20+ and run `npm install`.
 2. Create a project at [supabase.com](https://supabase.com).
-3. Copy the env template and fill in your keys (Project Settings > API):
+3. Copy the env template and fill in the URL and anon key from Project
+   Settings > API:
    ```bash
    cp .env.example .env.local
    ```
-4. Apply the schema. Either paste
-   `supabase/migrations/20261201000000_initial_schema.sql` into the Supabase
-   SQL Editor and run it, or use the CLI:
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
-   ```
-5. In Supabase, go to Authentication > Providers > Email and turn off
-   "Confirm email" for local testing and the demo, so sign up logs you in
-   immediately.
-6. Start the app:
-   ```bash
-   npm run dev
-   ```
-7. Open http://localhost:3000/auth/signup and create a student and a business
-   account.
-8. Create the first admin: sign up normally, then run this in the SQL Editor
+4. Create the database. In the Supabase SQL Editor, run every file in
+   `supabase/migrations/` in filename order (or `npx supabase link
+   --project-ref <ref>` followed by `npx supabase db push`).
+5. In Supabase, open Authentication > Providers > Email and turn off
+   "Confirm email", so a new account is logged in right after sign up.
+6. Start the app with `npm run dev` and open http://localhost:3000.
+7. Create the first admin. Sign up normally, then run this in the SQL Editor
    (admins are never created from the app):
    ```sql
    update profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');
    ```
-9. Optional: generate typed DB access with
-   `npx supabase gen types typescript --project-id <ref> > lib/database.types.ts`
-   (generated file, do not edit by hand).
+8. Optional: load demo data for the live demo (see below).
 
-## Route protection
+## Deploy on Vercel
 
-`proxy.ts` (Next.js 16's name for middleware) refreshes the Supabase session
-and redirects by role: `/student/*` needs `student`, `/business/*` needs
-`business`, `/admin/*` needs `admin`. Pages repeat the check with
-`requireRole()` in `lib/auth.ts`, and RLS enforces access in the database.
+1. Push the repository to GitHub and import it at vercel.com/new.
+2. Add the environment variables below for Production (and Preview).
+3. Deploy. In Supabase, set Authentication > URL Configuration > Site URL to
+   the Vercel URL.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Public anon key (protected by RLS) |
+| `TELEGRAM_BOT_TOKEN` | no | Enables Telegram notifications |
+| `TELEGRAM_ADMIN_CHAT_ID` | no | Chat that receives the notifications |
+
+Telegram notifications for new tasks and new applications are sent only when
+both Telegram variables are set. A Telegram failure never affects the app.
+
+## Demo data
+
+`supabase/seed.sql` creates three clearly labelled demo accounts and seven
+tasks whose titles start with `[DEMO]`. Run it in the SQL Editor right before a
+live demo. Run `supabase/reset_demo.sql` afterwards to remove all of it. The
+`feedback` table is never touched, and no demo admin exists: use your own admin
+account (setup step 7).
+
+Demo password for all three accounts: `DemoPass-2026`
+
+| Account | Email | State |
+| --- | --- | --- |
+| Business | `demo-business@skillday.demo` | Owns the demo tasks |
+| Student | `demo-student@skillday.demo` | Approved, can apply |
+| Student | `demo-pending@skillday.demo` | Waiting for approval |
+
+Demo flow: log in as the demo student, apply to a task; log in as the demo
+business, accept the student; deliver and review; then approve the pending
+student as admin.
+
+## Project layout
+
+```
+app/                 routes (public, auth, student, business, admin, record)
+components/          UI and client forms
+lib/pricing.ts       the only place fees and totals are computed
+lib/validation.ts    zod schemas used by every server action
+lib/supabase/        server, browser and proxy helpers
+proxy.ts             session refresh and role-based route protection
+supabase/migrations/ schema, RLS policies and database functions
+supabase/seed.sql    demo data (reset with reset_demo.sql)
+```
+
+## Security model
+
+- Row Level Security is enabled on every table. State changes (accept an
+  applicant, deliver, review, cancel) run through database functions that lock
+  the task row, so two businesses clicking at once cannot both win.
+- `proxy.ts` redirects by role; pages call `requireRole()`; RLS is the final
+  check.
+- Students cannot approve themselves or change their role (database trigger).
+- Public data: open tasks, the feedback insert, and completion records whose
+  business gave share permission.
 
 ## Scripts
 
 - `npm run dev` start the dev server
 - `npm run build` production build
 - `npm run lint` lint
+- `npx tsc --noEmit` type check
+
+## Regenerating database types
+
+`lib/database.types.ts` is generated. After changing the schema, regenerate it
+instead of editing it:
+
+```bash
+npx supabase gen types typescript --project-id <your-project-ref> > lib/database.types.ts
+```
