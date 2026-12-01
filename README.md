@@ -45,6 +45,17 @@ There are no online payments and no escrow. Payment is a manual step.
    ```
 8. Optional: load demo data for the live demo (see below).
 
+## Local development with Docker (optional)
+
+To try the app without touching your hosted project, run Supabase locally
+(requires Docker). It applies every migration and loads the demo seed:
+
+```bash
+npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,postgres-meta,supavisor
+npx supabase status -o env   # shows API_URL and ANON_KEY for .env.local
+npx supabase stop            # when you are done
+```
+
 ## Deploy on Vercel
 
 1. Push the repository to GitHub and import it at vercel.com/new.

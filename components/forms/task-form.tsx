@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { createTask } from "@/app/business/actions";
 import { Field, FormMessage } from "@/components/form-ui";
 import { PriceBreakdown } from "@/components/price-breakdown";
 import { SubmitButton } from "@/components/submit-button";
+import { useServerForm } from "@/components/forms/use-server-form";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { initialActionState } from "@/lib/action-state";
 import { MAX_HOURS, MIN_HOURS, SKILL_CATEGORIES } from "@/lib/constants";
 import { computePricing } from "@/lib/pricing";
 
 export function TaskForm({ minDeadline }: { minDeadline: string }) {
-  const [state, action] = useActionState(createTask, initialActionState);
+  const { state, onSubmit, pending } = useServerForm(createTask);
   const [pay, setPay] = useState("");
   const errors = state.fieldErrors ?? {};
 
@@ -21,7 +21,7 @@ export function TaskForm({ minDeadline }: { minDeadline: string }) {
   const validPay = Number.isInteger(payNumber) && payNumber > 0;
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Task title" name="title" error={errors.title}>
         <Input
           id="title"
@@ -140,7 +140,7 @@ export function TaskForm({ minDeadline }: { minDeadline: string }) {
       </div>
 
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Posting...">Post task</SubmitButton>
+      <SubmitButton pending={pending} pendingLabel="Posting...">Post task</SubmitButton>
     </form>
   );
 }

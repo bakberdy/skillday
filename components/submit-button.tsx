@@ -1,15 +1,14 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 
 export function SubmitButton({
   children,
+  pending,
   pendingLabel = "Saving...",
   ...props
-}: ComponentProps<typeof Button> & { pendingLabel?: string }) {
-  const { pending } = useFormStatus();
+}: ComponentProps<typeof Button> & { pending: boolean; pendingLabel?: string }) {
   return (
     <Button type="submit" disabled={pending} {...props}>
       {pending ? pendingLabel : children}

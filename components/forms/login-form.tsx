@@ -1,17 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { login } from "@/app/auth/actions";
 import { Field, FormMessage } from "@/components/form-ui";
 import { SubmitButton } from "@/components/submit-button";
+import { useServerForm } from "@/components/forms/use-server-form";
 import { Input } from "@/components/ui/input";
-import { initialActionState } from "@/lib/action-state";
 
 export function LoginForm({ next }: { next?: string }) {
-  const [state, action] = useActionState(login, initialActionState);
+  const { state, onSubmit, pending } = useServerForm(login);
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Email" name="email" error={state.fieldErrors?.email}>
         <Input
@@ -34,7 +33,7 @@ export function LoginForm({ next }: { next?: string }) {
         />
       </Field>
       <FormMessage state={state} />
-      <SubmitButton className="w-full" pendingLabel="Logging in...">
+      <SubmitButton pending={pending} className="w-full" pendingLabel="Logging in...">
         Log in
       </SubmitButton>
     </form>

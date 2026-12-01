@@ -1,19 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
 import { submitReview } from "@/app/business/actions";
 import { Field, FormMessage, RadioGroup } from "@/components/form-ui";
 import { SubmitButton } from "@/components/submit-button";
+import { useServerForm } from "@/components/forms/use-server-form";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { initialActionState } from "@/lib/action-state";
 
 export function ReviewForm({ taskId }: { taskId: string }) {
-  const [state, action] = useActionState(submitReview, initialActionState);
+  const { state, onSubmit, pending } = useServerForm(submitReview);
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <input type="hidden" name="task_id" value={taskId} />
       <Field label="Rating" name="rating" error={errors.rating}>
         <Select
@@ -53,7 +52,7 @@ export function ReviewForm({ taskId }: { taskId: string }) {
         </span>
       </label>
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Saving review...">Submit review</SubmitButton>
+      <SubmitButton pending={pending} pendingLabel="Saving review...">Submit review</SubmitButton>
     </form>
   );
 }

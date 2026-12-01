@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { submitFeedback } from "@/app/feedback/actions";
 import { Field, FormMessage, RadioGroup } from "@/components/form-ui";
 import { SubmitButton } from "@/components/submit-button";
+import { useServerForm } from "@/components/forms/use-server-form";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { initialActionState } from "@/lib/action-state";
 
 const YES_NO = [
   { value: "yes", label: "Yes" },
@@ -15,7 +14,7 @@ const YES_NO = [
 ];
 
 export function FeedbackForm() {
-  const [state, action] = useActionState(submitFeedback, initialActionState);
+  const { state, onSubmit, pending } = useServerForm(submitFeedback);
   const errors = state.fieldErrors ?? {};
 
   if (state.success) {
@@ -31,7 +30,7 @@ export function FeedbackForm() {
   }
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Your name (optional)" name="tester_name" error={errors.tester_name}>
         <Input id="tester_name" name="tester_name" autoComplete="name" />
       </Field>
@@ -92,7 +91,7 @@ export function FeedbackForm() {
         <Textarea id="suggestions" name="suggestions" maxLength={1500} />
       </Field>
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Sending...">Send feedback</SubmitButton>
+      <SubmitButton pending={pending} pendingLabel="Sending...">Send feedback</SubmitButton>
     </form>
   );
 }

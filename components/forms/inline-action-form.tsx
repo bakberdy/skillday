@@ -25,7 +25,7 @@ export function InlineActionForm({
   variant?: ComponentProps<typeof Button>["variant"];
   size?: ComponentProps<typeof Button>["size"];
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
+  const [state, formAction, pending] = useActionState(action, initialActionState);
 
   return (
     <form action={formAction} className="inline-flex flex-col items-start gap-1">
@@ -37,7 +37,7 @@ export function InlineActionForm({
           {label}
         </ConfirmSubmit>
       ) : (
-        <SubmitButton variant={variant} size={size} pendingLabel="Working...">
+        <SubmitButton pending={pending} variant={variant} size={size} pendingLabel="Working...">
           {label}
         </SubmitButton>
       )}

@@ -34,7 +34,11 @@ export function Field({
 }
 
 export function FormMessage({ state }: { state: ActionState }) {
-  if (state.error) {
+  // A message that is already shown next to its field is not repeated here.
+  const shownByField =
+    state.error !== undefined &&
+    Object.values(state.fieldErrors ?? {}).includes(state.error);
+  if (state.error && !shownByField) {
     return (
       <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
         {state.error}

@@ -1,22 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
 import { updateStudentProfile } from "@/app/student/actions";
 import { Field, FormMessage } from "@/components/form-ui";
 import { SubmitButton } from "@/components/submit-button";
+import { useServerForm } from "@/components/forms/use-server-form";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { initialActionState } from "@/lib/action-state";
 import { SKILL_CATEGORIES } from "@/lib/constants";
 import type { Profile } from "@/lib/auth";
 
 export function StudentProfileForm({ profile }: { profile: Profile }) {
-  const [state, action] = useActionState(updateStudentProfile, initialActionState);
+  const { state, onSubmit, pending } = useServerForm(updateStudentProfile);
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Field label="Full name" name="full_name" error={errors.full_name}>
         <Input
           id="full_name"
@@ -93,7 +92,7 @@ export function StudentProfileForm({ profile }: { profile: Profile }) {
         />
       </Field>
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Saving...">Save profile</SubmitButton>
+      <SubmitButton pending={pending} pendingLabel="Saving...">Save profile</SubmitButton>
     </form>
   );
 }
