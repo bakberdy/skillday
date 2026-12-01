@@ -91,6 +91,13 @@ table is never touched, and there is no demo admin: use your own admin account
 SQL Editor notices; no password is stored in this repository. Never use these
 accounts for real work.
 
+**Sample people and feedback.** `supabase/demo_people.sql` adds 6 students, 4
+businesses and 15 sample feedback rows (Kazakh names, mixed Kazakh, Russian and
+English text) so the app does not look empty in demonstrations. This is sample
+data, not real tester feedback: never export it or present it as testing
+evidence. `supabase/reset_demo.sql` removes exactly these rows, and real
+feedback is untouched.
+
 | Account | Email | State |
 | --- | --- | --- |
 | Business | `demo-business@skillday.demo` | Posts tasks during the demo |
