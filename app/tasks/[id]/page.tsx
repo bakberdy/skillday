@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentProfile } from "@/lib/auth";
 import { APPLICATION_STATUS_LABELS } from "@/lib/constants";
+import { todayIso } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
 import { computePricing } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +45,8 @@ export default async function TaskDetailPage({
     existingApplication = data;
   }
 
-  const isOpen = task.status === "open";
+  const deadlinePassed = task.deadline !== null && task.deadline < todayIso();
+  const isOpen = task.status === "open" && !deadlinePassed;
 
   return (
     <PageContainer title={task.title} description={task.skill_category} narrow>
@@ -77,7 +79,9 @@ export default async function TaskDetailPage({
       <SectionCard title="Apply">
         {!isOpen ? (
           <p className="text-sm text-muted-foreground">
-            This task is no longer open for applications.
+            {deadlinePassed && task.status === "open"
+              ? "The deadline for this task has passed, so it no longer accepts applications."
+              : "This task is no longer open for applications."}
           </p>
         ) : !profile ? (
           <div className="space-y-3 text-sm">

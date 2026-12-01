@@ -28,6 +28,22 @@ export async function setStudentApproval(
   if (!parsed.success) return actionError(parsed.error.issues[0].message);
 
   const supabase = await createClient();
+
+  if (parsed.data.approved) {
+    const { data: student } = await supabase
+      .from("profiles")
+      .select("skill_category, skill_sample_url")
+      .eq("id", parsed.data.student_id)
+      .eq("role", "student")
+      .maybeSingle();
+    if (!student) return actionError("Student not found.");
+    if (!student.skill_category || !student.skill_sample_url) {
+      return actionError(
+        "This student has not added a skill category and a work sample yet.",
+      );
+    }
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({ approved: parsed.data.approved })

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState, PageContainer } from "@/components/page-container";
 import { TaskCard } from "@/components/task-card";
 import { SKILL_CATEGORIES, isSkillCategory } from "@/lib/constants";
+import { todayIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -22,6 +23,7 @@ export default async function TasksPage({
     .from("tasks")
     .select("*")
     .eq("status", "open")
+    .or(`deadline.is.null,deadline.gte.${todayIso()}`)
     .order("created_at", { ascending: false });
   if (activeCategory) query = query.eq("skill_category", activeCategory);
   const { data: tasks, error } = await query;

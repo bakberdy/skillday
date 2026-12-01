@@ -43,12 +43,12 @@ There are no online payments and no escrow. Payment is a manual step.
    update profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');
    ```
-8. Optional: load demo data for the live demo (see below).
+8. Optional: post the pilot tasks and load the demo accounts (see below).
 
 ## Local development with Docker (optional)
 
 To try the app without touching your hosted project, run Supabase locally
-(requires Docker). It applies every migration and loads the demo seed:
+(requires Docker). It applies every migration and loads the demo accounts:
 
 ```bash
 npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,postgres-meta,supavisor
@@ -73,24 +73,32 @@ npx supabase stop            # when you are done
 Telegram notifications for new tasks and new applications are sent only when
 both Telegram variables are set. A Telegram failure never affects the app.
 
-## Demo data
+## Pilot tasks and demo accounts
 
-`supabase/seed.sql` creates three clearly labelled demo accounts and seven
-tasks whose titles start with `[DEMO]`. Run it in the SQL Editor right before a
-live demo. Run `supabase/reset_demo.sql` afterwards to remove all of it. The
-`feedback` table is never touched, and no demo admin exists: use your own admin
-account (setup step 7).
+**Pilot tasks.** `supabase/pilot_tasks.sql` posts the seven starting tasks as
+real offers from the SkillDay team (testing the site, spreadsheet cleanup,
+content work). First sign up a normal business account for the team with a
+strong password only the team knows, put its email at the top of the script, and
+run it in the SQL Editor. The team must be ready to deliver the inputs, review
+the work and pay the student manually. Cancel any task you cannot honour from
+`/admin/tasks`.
 
-Demo password for all three accounts: `DemoPass-2026`
+**Demo accounts.** `supabase/seed.sql` creates three clearly labelled accounts
+for the live demo. They have no tasks: post one as the demo business during the
+demo. Run `supabase/reset_demo.sql` afterwards to remove them. The `feedback`
+table is never touched, and there is no demo admin: use your own admin account
+(setup step 7). The seed script generates a random password and prints it in the
+SQL Editor notices; no password is stored in this repository. Never use these
+accounts for real work.
 
 | Account | Email | State |
 | --- | --- | --- |
-| Business | `demo-business@skillday.demo` | Owns the demo tasks |
+| Business | `demo-business@skillday.demo` | Posts tasks during the demo |
 | Student | `demo-student@skillday.demo` | Approved, can apply |
 | Student | `demo-pending@skillday.demo` | Waiting for approval |
 
-Demo flow: log in as the demo student, apply to a task; log in as the demo
-business, accept the student; deliver and review; then approve the pending
+Demo flow: as the demo business, post a task; as the demo student, apply; as the
+demo business, accept the student; deliver and review; then approve the pending
 student as admin.
 
 ## Project layout
@@ -103,7 +111,8 @@ lib/validation.ts    zod schemas used by every server action
 lib/supabase/        server, browser and proxy helpers
 proxy.ts             session refresh and role-based route protection
 supabase/migrations/ schema, RLS policies and database functions
-supabase/seed.sql    demo data (reset with reset_demo.sql)
+supabase/seed.sql    demo accounts (reset with reset_demo.sql)
+supabase/pilot_tasks.sql  the real starting catalogue
 ```
 
 ## Security model

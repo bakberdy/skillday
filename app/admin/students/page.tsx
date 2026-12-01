@@ -101,15 +101,18 @@ export default async function AdminStudentsPage({
                     confirmMessage={`Remove approval for ${student.full_name}? They will no longer be able to apply.`}
                     variant="destructive"
                   />
+                ) : student.skill_category && student.skill_sample_url ? (
+                  <InlineActionForm
+                    action={setStudentApproval}
+                    fields={{ student_id: student.id, approved: "true" }}
+                    label="Approve"
+                    confirmMessage={`Approve ${student.full_name}? They will be able to apply to tasks.`}
+                  />
                 ) : (
-                  <>
-                    <InlineActionForm
-                      action={setStudentApproval}
-                      fields={{ student_id: student.id, approved: "true" }}
-                      label="Approve"
-                      confirmMessage={`Approve ${student.full_name}? They will be able to apply to tasks.`}
-                    />
-                  </>
+                  <p className="text-sm text-muted-foreground">
+                    Waiting for the student to add a skill category and a work sample. You can
+                    approve them once the profile is complete.
+                  </p>
                 )}
               </div>
             </li>
