@@ -1,18 +1,13 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_HOME, isRole, type Role } from "@/lib/roles";
+import type { Tables } from "@/lib/database.types";
 
-export type Profile = {
-  id: string;
-  role: Role;
-  full_name: string;
-  business_name: string | null;
-  skill_category: string | null;
-  approved: boolean;
-};
+export type Profile = Omit<Tables<"profiles">, "role"> & { role: Role };
 
-/** Returns the signed-in user's profile, or null when signed out. */
-export async function getCurrentProfile(): Promise<Profile | null> {
+/** Returns the signed-in user's profile, or null when signed out. Cached per request. */
+export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -21,13 +16,13 @@ export async function getCurrentProfile(): Promise<Profile | null> {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, role, full_name, business_name, skill_category, approved")
+    .select("*")
     .eq("id", user.id)
     .single();
 
   if (!data || !isRole(data.role)) return null;
-  return data as Profile;
-}
+  return { ...data, role: data.role };
+});
 
 /** Server-side guard for pages: sends the user away unless they have `role`. */
 export async function requireRole(role: Role): Promise<Profile> {

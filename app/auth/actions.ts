@@ -1,55 +1,57 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { actionError, type ActionState } from "@/lib/action-state";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_HOME, isRole } from "@/lib/roles";
+import { loginSchema, parseForm, signupSchema } from "@/lib/validation";
 
-function field(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
+/** Only follow same-site relative paths after login. */
+function safeNext(next: string | undefined): string | null {
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return null;
 }
 
-function fail(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
-}
-
-export async function login(formData: FormData) {
-  const email = field(formData, "email");
-  const password = field(formData, "password");
-  const next = field(formData, "next");
+export async function login(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = parseForm(loginSchema, formData);
+  if (!parsed.ok) return actionError(parsed.error, parsed.fieldErrors);
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) fail("/auth/login", error.message);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+  if (error || !data.user) {
+    return actionError(
+      error?.message === "Email not confirmed"
+        ? "Please confirm your email first, then log in."
+        : "Wrong email or password.",
+    );
+  }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
-    .eq("id", user?.id ?? "")
+    .eq("id", data.user.id)
     .single();
 
-  // Only follow same-site relative paths.
-  if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
-  redirect(isRole(profile?.role) ? ROLE_HOME[profile.role] : "/");
+  const destination =
+    safeNext(parsed.data.next) ??
+    (isRole(profile?.role) ? ROLE_HOME[profile.role] : "/");
+  redirect(destination);
 }
 
-export async function signup(formData: FormData) {
-  const email = field(formData, "email");
-  const password = field(formData, "password");
-  const role = field(formData, "role");
-  const fullName = field(formData, "full_name");
-  const businessName = field(formData, "business_name");
-
-  if (role !== "student" && role !== "business") {
-    fail("/auth/signup", "Choose whether you are a student or a business.");
-  }
-  if (!fullName) fail("/auth/signup", "Full name is required.");
-  if (password.length < 8) {
-    fail("/auth/signup", "Password must be at least 8 characters.");
-  }
+export async function signup(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = parseForm(signupSchema, formData);
+  if (!parsed.ok) return actionError(parsed.error, parsed.fieldErrors);
+  const { role, full_name, email, password, university, business_name } =
+    parsed.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -59,12 +61,24 @@ export async function signup(formData: FormData) {
       // Read by the handle_new_user() trigger to create the profile row.
       data: {
         role,
-        full_name: fullName,
-        business_name: role === "business" ? businessName : "",
+        full_name,
+        university: role === "student" ? (university ?? "") : "",
+        business_name: role === "business" ? (business_name ?? "") : "",
       },
     },
   });
-  if (error) fail("/auth/signup", error.message);
+  if (error) {
+    return actionError(
+      error.message.toLowerCase().includes("already")
+        ? "An account with this email already exists. Log in instead."
+        : error.message,
+    );
+  }
+
+  // Supabase returns a user without identities when the email is taken.
+  if (data.user && data.user.identities?.length === 0) {
+    return actionError("An account with this email already exists. Log in instead.");
+  }
 
   // No session means email confirmation is enabled in Supabase.
   if (!data.session) {
